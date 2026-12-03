@@ -1,0 +1,67 @@
+name: Build DemoLoop EXE
+
+# Builds a standalone Windows .exe of the AgriNova DemoLoop kiosk server.
+# Serves the slideshow + live chat (real bot) + screen control, auto-opens the
+# browser. No Telegram polling, no serial, no camera. Self-contained.
+#
+# To bake the token in, add two repository secrets (Settings -> Secrets and
+# variables -> Actions):  AGRINOVA_BOT_TOKEN  and  AGRINOVA_CHAT_ID
+# Without them it still builds, but you must drop agrinova_secrets.json beside
+# the exe to run it.
+#
+# Trigger manually from the Actions tab, or on a push that touches these files.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "demoloop_server.py"
+      - "build_demoloop_exe.py"
+      - "mac_bridge.py"
+      - "kiosk/**"
+      - ".github/workflows/build-demoloop-exe.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller pyserial requests edge-tts qrcode matplotlib numpy pillow
+
+      - name: Write the token (from repo secrets) so the exe is self-contained
+        shell: bash
+        env:
+          BOT_TOKEN: ${{ secrets.AGRINOVA_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.AGRINOVA_CHAT_ID }}
+        run: |
+          if [ -n "$BOT_TOKEN" ] && [ -n "$CHAT_ID" ]; then
+            printf '{"bot_token":"%s","chat_id":"%s"}\n' "$BOT_TOKEN" "$CHAT_ID" > agrinova_secrets.json
+            echo "Wrote agrinova_secrets.json from repo secrets — token will be bundled."
+          else
+            echo "::warning::AGRINOVA_BOT_TOKEN / AGRINOVA_CHAT_ID not set. Building WITHOUT a bundled token; drop agrinova_secrets.json beside the exe to run it."
+          fi
+
+      - name: Build the exe
+        run: python build_demoloop_exe.py
+
+      - name: Package
+        shell: bash
+        run: |
+          cd dist
+          7z a -tzip AgriNova-DemoLoop-windows.zip AgriNova-DemoLoop >/dev/null
+          ls -la
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgriNova-DemoLoop-exe
+          path: dist/AgriNova-DemoLoop-windows.zip
+          if-no-files-found: error
