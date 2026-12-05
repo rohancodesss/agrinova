@@ -68,6 +68,15 @@ header .sub{max-width:580px;font-size:1.06rem;color:var(--ink)}
 .vitals div:last-child{border-right:0}
 .vitals b{display:block;font-family:var(--serif);font-weight:700;font-size:1.5rem;color:var(--green-deep)}
 .vitals span{font-family:var(--mono);font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.press{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1.1rem;margin:1.8rem 0 .2rem;padding:1rem 1.2rem;border:1px solid var(--ink);border-left:5px solid var(--green);background:#fffdf6;text-decoration:none;color:var(--ink)}
+.press:hover{background:#fff}
+.press-k{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.press-pub{font-family:var(--serif);font-weight:700;font-size:1.5rem;color:var(--green-deep);line-height:1;padding-right:1.1rem;border-right:1px solid var(--rule)}
+.press-q{font-family:var(--serif);font-style:italic;font-size:1.06rem;color:var(--ink);flex:1 1 220px}
+.press-d{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+@media(max-width:620px){.press-pub{border-right:0}.press-q{flex-basis:100%}}
+.press-feature{display:grid;grid-template-columns:minmax(0,250px) 1fr;gap:1.3rem;align-items:start;margin-bottom:1.8rem;padding-bottom:1.6rem;border-bottom:1px solid var(--rule)}
+@media(max-width:620px){.press-feature{grid-template-columns:1fr}}
 
 /* ---------- sections ---------- */
 section{padding:3.4rem 0 .6rem}
@@ -178,7 +187,7 @@ footer p{margin-top:.4rem}
     <b>₹2,500</b> in parts &nbsp;·&nbsp; <b>₹0</b>/month &nbsp;·&nbsp; MIT licence &nbsp;·&nbsp;
     English · <span lang="hi">हिंदी</span> · <span lang="te">తెలుగు</span><br>
     iCE40UP5K FPGA (Verilog) &nbsp;·&nbsp; Arduino UNO &nbsp;·&nbsp; Python bridge &nbsp;·&nbsp;
-    Telegram Bot API &nbsp;·&nbsp; 1st Place, CBSE Zonals (Agriculture) &nbsp;·&nbsp; Kalam Award, Vigyan Utsav 2026 &nbsp;·&nbsp; Finalist, Purple Umbrella 2026
+    Telegram Bot API &nbsp;·&nbsp; Featured in <i>The Hindu</i> &nbsp;·&nbsp; 1st Place, CBSE Zonals (Agriculture) &nbsp;·&nbsp; Kalam Award, Vigyan Utsav 2026 &nbsp;·&nbsp; Finalist, Purple Umbrella 2026
   </p>
   <nav class="navline">
     <a href="https://github.com/rohancodesss/agrinova">Source ↗</a>
@@ -186,6 +195,13 @@ footer p{margin-top:.4rem}
     <a href="#" id="heroTerm">Run the live demo</a>
   </nav>
 </header>
+
+<a class="press" href="#festival" aria-label="Featured in The Hindu — read more">
+  <span class="press-k">As featured in</span>
+  <span class="press-pub">The Hindu</span>
+  <span class="press-q">“When a farm can text and call you!”</span>
+  <span class="press-d">Teen Digest · 1 Nov 2026 →</span>
+</a>
 
 <div class="vitals" aria-label="key numbers">
   <div><b>₹2,500</b><span>total parts</span></div>
@@ -290,8 +306,18 @@ footer p{margin-top:.4rem}
 </section>
 
 <section id="festival">
-  <h2><span class="no">06 — Recognition</span>1st Place — CBSE Zonals, Agriculture</h2>
-  <p>AgriNova won <b>1st Place in the Agriculture category at the CBSE Zonal competition</b> — the top
+  <h2><span class="no">06 — Recognition</span>Featured in The Hindu</h2>
+  <div class="press-feature">
+    <figure style="margin:0">
+      <img src="the_hindu.jpg" alt="The Hindu Teen Digest feature on AgriNova, headlined ‘When a farm can text and call you!’, 1 November 2026" loading="lazy">
+      <figcaption style="text-align:center;margin-top:8px" class="note">The Hindu · Teen Digest — “When a farm can text and call you!” · 1 Nov 2026</figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow" style="color:var(--green)">In the press</p>
+      <p style="margin-top:.45rem">AgriNova was <b>featured in <i>The Hindu</i></b> — one of India’s leading national dailies. Its <b>Teen Digest</b> carried the story <b>“When a farm can text and call you!”</b> on <b>1 November 2026</b>, covering how two Class VII students built a farm that spots an intruder in hardware and <b>calls the farmer’s phone</b> — in English, Hindi and Telugu.</p>
+    </div>
+  </div>
+  <p>AgriNova also won <b>1st Place in the Agriculture category at the CBSE Zonal competition</b> — the top
   rank in its own category at the Central Board of Secondary Education’s zonal science and innovation
   competition.</p>
   <figure style="margin-top:14px">
