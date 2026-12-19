@@ -75,8 +75,11 @@ header .sub{max-width:580px;font-size:1.06rem;color:var(--ink)}
 .press-q{font-family:var(--serif);font-style:italic;font-size:1.06rem;color:var(--ink);flex:1 1 220px}
 .press-d{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--green);white-space:nowrap}
 @media(max-width:620px){.press-pub{border-right:0}.press-q{flex-basis:100%}}
-.press-feature{display:grid;grid-template-columns:minmax(0,250px) 1fr;gap:1.3rem;align-items:start;margin-bottom:1.8rem;padding-bottom:1.6rem;border-bottom:1px solid var(--rule)}
+.press-feature{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:1.5rem;align-items:start;margin-bottom:1.8rem;padding-bottom:1.6rem;border-bottom:1px solid var(--rule)}
 @media(max-width:620px){.press-feature{grid-template-columns:1fr}}
+.press-pages{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin:1.4rem 0 1.8rem;padding-bottom:1.6rem;border-bottom:1px solid var(--rule)}
+.press-pages figcaption{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+@media(max-width:620px){.press-pages{grid-template-columns:1fr}}
 
 /* ---------- sections ---------- */
 section{padding:3.4rem 0 .6rem}
@@ -306,17 +309,13 @@ footer p{margin-top:.4rem}
 </section>
 
 <section id="festival">
-  <h2><span class="no">06 — Recognition</span>Featured in The Hindu</h2>
-  <div class="press-feature">
-    <figure style="margin:0">
-      <img src="the_hindu.jpg" alt="The Hindu Teen Digest feature on AgriNova, headlined ‘When a farm can text and call you!’, 1 November 2026" loading="lazy">
-      <figcaption style="text-align:center;margin-top:8px" class="note">The Hindu · Teen Digest — “When a farm can text and call you!” · 1 Nov 2026</figcaption>
-    </figure>
-    <div>
-      <p class="eyebrow" style="color:var(--green)">In the press</p>
-      <p style="margin-top:.45rem">AgriNova was <b>featured in <i>The Hindu</i></b> — one of India’s leading national dailies. Its <b>Teen Digest</b> carried the story <b>“When a farm can text and call you!”</b> on <b>1 November 2026</b>, covering how two Class VII students built a farm that spots an intruder in hardware and <b>calls the farmer’s phone</b> — in English, Hindi and Telugu.</p>
-      <p style="margin-top:.7rem"><a href="https://www.thehindu.com/children/agrinova-when-a-farm-can-text-and-call-you/article71604564.ece" target="_blank" rel="noopener"><b>Read the full article in The Hindu ↗</b></a></p>
-    </div>
+  <h2><span class="no">06 — Recognition</span>A two-page feature in The Hindu</h2>
+  <p class="eyebrow" style="color:var(--green)">In the press</p>
+  <p style="margin-top:.5rem;font-size:1.12rem;line-height:1.6;max-width:72ch">AgriNova was the subject of a <b>two-page feature in <i>The Hindu</i></b> — one of India’s largest national dailies. Its <b>Teen Digest “Young Minds”</b> section ran <b>“When a farm can text and call you!”</b> across <b>two full pages</b> (pp. 24–25) on <b>1 November 2026</b>, telling how two Class VII students built a farm that spots an intruder in hardware and <b>calls the farmer’s phone</b> — in English, Hindi and Telugu.</p>
+  <p style="margin-top:.7rem"><a href="https://www.thehindu.com/children/agrinova-when-a-farm-can-text-and-call-you/article71604564.ece" target="_blank" rel="noopener"><b>Read the full article in The Hindu ↗</b></a></p>
+  <div class="press-pages">
+    <figure style="margin:0"><a href="https://www.thehindu.com/children/agrinova-when-a-farm-can-text-and-call-you/article71604564.ece" target="_blank" rel="noopener"><img src="the_hindu_p1.jpg" alt="The Hindu Teen Digest page 24 — AgriNova feature ‘When a farm can text and call you!’" loading="lazy"></a><figcaption style="text-align:center;margin-top:8px" class="note">Page 24 — the feature</figcaption></figure>
+    <figure style="margin:0"><a href="https://www.thehindu.com/children/agrinova-when-a-farm-can-text-and-call-you/article71604564.ece" target="_blank" rel="noopener"><img src="the_hindu_p2.jpg" alt="The Hindu Teen Digest page 25 — AgriNova ‘The building journey’, obstacles and field photos" loading="lazy"></a><figcaption style="text-align:center;margin-top:8px" class="note">Page 25 — the build &amp; field</figcaption></figure>
   </div>
   <p>AgriNova also won <b>1st Place in the Agriculture category at the CBSE Zonal competition</b> — the top
   rank in its own category at the Central Board of Secondary Education’s zonal science and innovation
