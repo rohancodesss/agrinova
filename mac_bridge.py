@@ -52,6 +52,11 @@ except (FileNotFoundError, KeyError, json.JSONDecodeError) as _e:
              "Create it with: {\"bot_token\": \"<token from @BotFather>\", \"chat_id\": \"<your chat id>\"}")
 ALLOWED_CHAT_IDS = {CHAT_ID}  # anyone else is ignored
 
+# Cellular voice-call alerts via a spare Android (Jio SIM) running MacroDroid.
+# Optional + non-secret: set "macrodroid_webhook" in agrinova_secrets.json to the
+# macro's Webhook (URL). Empty = feature off. AgriNova appends ?kind=&msg=&lang=.
+MACRODROID_WEBHOOK = str(_secrets.get("macrodroid_webhook", "")).strip()
+
 # Stall mode: `agri --dangerously-allow-everyone` lets ANY Telegram user run
 # the safe demo commands below, with replies routed to THEIR chat. Shutdown,
 # settings, schedules and calls stay owner-only even then. Never persisted —
@@ -1209,6 +1214,7 @@ class CameraRelayHandler(http.server.BaseHTTPRequestHandler):
                     args=(msg("camera_removed", t=now_str()),),
                     daemon=True,
                 ).start()
+                cellular_call("critical", msg("camera_removed", t=now_str()))
             with camera_results_lock:
                 entry = camera_results.get(job_id)
             if entry:
@@ -1822,6 +1828,31 @@ def intruder_response():
         intruder_video_busy.release()
 
 
+def cellular_call(kind, text=None):
+    """Fire-and-forget: ask the MacroDroid phone (spare Android + Jio SIM) to
+    place a REAL cellular call to the farmer. kind = short tag (intruder/
+    critical/test); text = the message to speak. No-op when no webhook is
+    configured; never raises into the caller."""
+    if not MACRODROID_WEBHOOK:
+        return
+
+    def _go():
+        try:
+            params = {"kind": kind, "lang": cur_lang()}
+            if text:
+                params["msg"] = text   # populate whichever MacroDroid
+                params["sms"] = text   # variable name the macro uses
+            base = MACRODROID_WEBHOOK.replace(" ", "%20")  # the identifier has a space
+            sep = "&" if "?" in base else "?"
+            url = base + sep + urllib.parse.urlencode(params)
+            urllib.request.urlopen(url, timeout=10).read()
+            log_event("CELLULAR_CALL:" + kind)
+        except Exception as e:
+            print("[bridge] cellular_call failed:", e)
+
+    threading.Thread(target=_go, daemon=True).start()
+
+
 def handle_ir_event():
     rollover_day_if_needed()
     with state_lock:
@@ -1832,6 +1863,7 @@ def handle_ir_event():
     send_telegram_message(msg("intruder", t=now_str()))
     threading.Thread(target=call_farmer, args=(call_text("intruder"),),
                      daemon=True).start()
+    cellular_call("intruder", msg("intruder", t=now_str()))  # ring + SMS w/ real details
     if not intruder_video_busy.locked():
         threading.Thread(target=intruder_response, daemon=True).start()
     threading.Thread(target=mist_burst, args=(MIST_BURST_SECONDS, "intruder"), daemon=True).start()
@@ -2187,6 +2219,14 @@ def handle_command(text):
     elif cmd == "/call":
         send_telegram_message("📞 Calling you now...")
         call_farmer(text.split(" ", 1)[1] if " " in text else call_text("test"))
+    elif cmd == "/calltest":
+        if not MACRODROID_WEBHOOK:
+            send_telegram_message("📞 Cellular call not set up yet — add \"macrodroid_webhook\" "
+                                  "(your MacroDroid Webhook URL) to agrinova_secrets.json, then restart.")
+        else:
+            spoken = text.split(" ", 1)[1] if " " in text else call_text("test")
+            cellular_call("test", spoken)
+            send_telegram_message("📞 Cellular call triggered on the MacroDroid phone.")
     elif cmd == "/voice":
         if " " in text:
             send_telegram_voice(text.split(" ", 1)[1])
