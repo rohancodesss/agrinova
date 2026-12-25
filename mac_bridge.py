@@ -52,10 +52,20 @@ except (FileNotFoundError, KeyError, json.JSONDecodeError) as _e:
              "Create it with: {\"bot_token\": \"<token from @BotFather>\", \"chat_id\": \"<your chat id>\"}")
 ALLOWED_CHAT_IDS = {CHAT_ID}  # anyone else is ignored
 
-# Cellular voice-call alerts via a spare Android (Jio SIM) running MacroDroid.
-# Optional + non-secret: set "macrodroid_webhook" in agrinova_secrets.json to the
-# macro's Webhook (URL). Empty = feature off. AgriNova appends ?kind=&msg=&lang=.
-MACRODROID_WEBHOOK = str(_secrets.get("macrodroid_webhook", "")).strip()
+# WhatsApp Cloud API (official Meta). Works where the venue WiFi blocks Telegram
+# and has no cellular. SECRET: set "whatsapp_token" + "whatsapp_phone_id" in
+# agrinova_secrets.json. Empty = feature off. The token is a temporary test token
+# (24 h) until a permanent system-user token is generated. All traffic is OUTBOUND
+# HTTPS to graph.facebook.com — no inbound path to the Mac is needed for sending.
+WHATSAPP_TOKEN = str(_secrets.get("whatsapp_token", "")).strip()
+WHATSAPP_PHONE_ID = str(_secrets.get("whatsapp_phone_id", "")).strip()
+WHATSAPP_GRAPH = "https://graph.facebook.com/v21.0"
+# Cloudflare relay: when set, the Mac sends/receives via this Worker instead of
+# touching graph.facebook.com directly (venue-firewall proof; token lives server
+# side). The Mac polls <url>/inbox and posts <url>/send and <url>/media, all
+# authenticated with the shared key. Empty = talk to Graph directly.
+WHATSAPP_RELAY_URL = str(_secrets.get("whatsapp_relay_url", "")).strip().rstrip("/")
+WHATSAPP_RELAY_KEY = str(_secrets.get("whatsapp_relay_key", "")).strip()
 
 # Stall mode: `agri --dangerously-allow-everyone` lets ANY Telegram user run
 # the safe demo commands below, with replies routed to THEIR chat. Shutdown,
@@ -458,10 +468,17 @@ def find_arduino_port():
 # Kiosk demo mode: when a command arrives via the local /demo endpoint, replies
 # for THAT thread are captured and returned over HTTP instead of sent to Telegram.
 demo_local = threading.local()
+# Set while a command is being answered over WhatsApp, so capture-aware senders
+# (e.g. voice) can emit a real voice note instead of the kiosk's text placeholder.
+wa_ctx = threading.local()
 
 
 def demo_capture():
     return getattr(demo_local, "capture", None)
+
+
+def wa_channel():
+    return getattr(wa_ctx, "on", False)
 
 
 # Open-mode visitors get replies in their own chat; everything else (alerts,
@@ -626,6 +643,31 @@ def send_telegram_voice(text, caption="", lang=None):
     """Speak `text` in the farmer's language and send as a Telegram voice note."""
     cap = demo_capture()
     if cap is not None:
+        if wa_channel():  # WhatsApp: produce a real voice note (audio), not text
+            raw = os.path.join(BASE_DIR, "voice_note.media")
+            ogg = os.path.join(BASE_DIR, "voice_note.ogg")
+            try:
+                if lang is None:
+                    lang = cur_lang()
+                if tts_to_file(text, raw, lang):
+                    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw,
+                                    "-c:a", "libopus", "-b:a", "32k", "-ar", "48000", ogg],
+                                   check=True, timeout=30, capture_output=True)
+                    with open(ogg, "rb") as f:
+                        cap.append({"type": "voice",
+                                    "b64": base64.b64encode(f.read()).decode(),
+                                    "text": text})
+                    return
+            except Exception as e:
+                print(f"[voice] capture tts failed: {e}", file=sys.stderr)
+            finally:
+                for p in (raw, ogg):
+                    try:
+                        os.remove(p)
+                    except OSError:
+                        pass
+            cap.append({"type": "text", "text": f"🔊 {text}"})  # fallback
+            return
         cap.append({"type": "text", "text": f"🔊 (voice) {text}"})
         return
     raw = os.path.join(BASE_DIR, "voice_note.media")
@@ -1214,7 +1256,6 @@ class CameraRelayHandler(http.server.BaseHTTPRequestHandler):
                     args=(msg("camera_removed", t=now_str()),),
                     daemon=True,
                 ).start()
-                cellular_call("critical", msg("camera_removed", t=now_str()))
             with camera_results_lock:
                 entry = camera_results.get(job_id)
             if entry:
@@ -1828,29 +1869,227 @@ def intruder_response():
         intruder_video_busy.release()
 
 
-def cellular_call(kind, text=None):
-    """Fire-and-forget: ask the MacroDroid phone (spare Android + Jio SIM) to
-    place a REAL cellular call to the farmer. kind = short tag (intruder/
-    critical/test); text = the message to speak. No-op when no webhook is
-    configured; never raises into the caller."""
-    if not MACRODROID_WEBHOOK:
+# ───────────────────────── WhatsApp Cloud API ─────────────────────────
+# Sends go OUTBOUND to graph.facebook.com (same direction the WhatsApp app
+# uses the network). Free-form text/media are only *delivered* inside the 24 h
+# window the farmer opens by messaging the bot; outside it, use wa_send_template.
+def wa_relay():
+    return bool(WHATSAPP_RELAY_URL and WHATSAPP_RELAY_KEY)
+
+
+def wa_configured():
+    return wa_relay() or bool(WHATSAPP_TOKEN and WHATSAPP_PHONE_ID)
+
+
+def _wa_request(url, data, headers, timeout=20):
+    # Cloudflare blocks the default "Python-urllib" User-Agent with a 403, so
+    # every request to the relay (and Graph) carries an explicit one.
+    headers = {**headers, "User-Agent": "AgriNova-Bridge/1.0"}
+    req = urllib.request.Request(url, data=data, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode())
+
+
+def _wa_messages(payload):
+    """Send a Cloud API message payload. Via the Cloudflare relay when one is
+    configured (the Mac then never touches graph.facebook.com), else direct to
+    Graph. Returns the parsed response or raises."""
+    if wa_relay():
+        return _wa_request(WHATSAPP_RELAY_URL + "/send",
+                           json.dumps(payload).encode(),
+                           {"x-agri-key": WHATSAPP_RELAY_KEY,
+                            "Content-Type": "application/json"})
+    url = f"{WHATSAPP_GRAPH}/{WHATSAPP_PHONE_ID}/messages"
+    headers = {"Authorization": f"Bearer {WHATSAPP_TOKEN}",
+               "Content-Type": "application/json"}
+    return _wa_request(url, json.dumps(payload).encode(), headers)
+
+
+def wa_send_text(to, text, preview_url=False):
+    if not wa_configured():
         return
+    payload = {"messaging_product": "whatsapp", "to": str(to), "type": "text",
+               "text": {"preview_url": preview_url, "body": text[:4096]}}
+    try:
+        _wa_messages(payload)
+        print(f"[whatsapp] sent text to {to}: {text.splitlines()[0]!r}")
+    except Exception as e:
+        print(f"[whatsapp] text send failed: {e}", file=sys.stderr)
 
-    def _go():
+
+def wa_send_template(to, name, lang="en_US", body_params=None):
+    """Business-initiated (cold) message using a pre-approved template — the
+    only thing allowed OUTSIDE the 24 h window. body_params fills {{1}},{{2}}…"""
+    if not wa_configured():
+        return
+    template = {"name": name, "language": {"code": lang}}
+    if body_params:
+        template["components"] = [{"type": "body",
+            "parameters": [{"type": "text", "text": str(p)} for p in body_params]}]
+    payload = {"messaging_product": "whatsapp", "to": str(to),
+               "type": "template", "template": template}
+    try:
+        _wa_messages(payload)
+        print(f"[whatsapp] sent template {name!r} to {to}")
+    except Exception as e:
+        print(f"[whatsapp] template send failed: {e}", file=sys.stderr)
+
+
+def wa_upload_media(file_bytes, mime, filename):
+    """Upload media, return its media_id (reusable in a send within ~30 days).
+    Via the relay when configured (raw bytes + ?mime=), else direct to Graph."""
+    if not wa_configured():
+        return None
+    try:
+        if wa_relay():
+            url = WHATSAPP_RELAY_URL + "/media?mime=" + urllib.parse.quote(mime)
+            headers = {"x-agri-key": WHATSAPP_RELAY_KEY, "Content-Type": mime}
+            return _wa_request(url, file_bytes, headers, timeout=60).get("id")
+        url = f"{WHATSAPP_GRAPH}/{WHATSAPP_PHONE_ID}/media"
+        boundary, body = build_multipart(
+            {"messaging_product": "whatsapp", "type": mime},
+            "file", filename, mime, file_bytes)
+        headers = {"Authorization": f"Bearer {WHATSAPP_TOKEN}",
+                   "Content-Type": f"multipart/form-data; boundary={boundary}"}
+        return _wa_request(url, body, headers, timeout=60).get("id")
+    except Exception as e:
+        print(f"[whatsapp] media upload failed: {e}", file=sys.stderr)
+        return None
+
+
+def wa_send_media(to, media_id, kind, caption=""):
+    """kind = 'image' or 'video'."""
+    if not wa_configured() or not media_id:
+        return
+    obj = {"id": media_id}
+    if caption:
+        obj["caption"] = caption[:1024]
+    payload = {"messaging_product": "whatsapp", "to": str(to),
+               "type": kind, kind: obj}
+    try:
+        _wa_messages(payload)
+        print(f"[whatsapp] sent {kind} to {to}")
+    except Exception as e:
+        print(f"[whatsapp] {kind} send failed: {e}", file=sys.stderr)
+
+
+def wa_send_interactive(to, text, rows):
+    """Render a Telegram inline keyboard as tappable WhatsApp UI. rows is a flat
+    list of {"t": label, "cb": command}. <=3 -> reply buttons; otherwise one or
+    more list messages (WhatsApp caps a list at 10 rows). The row id carries the
+    command, so a tap comes back through the webhook as that command."""
+    body = (text or "AgriNova — tap to choose:")[:1024]
+    if len(rows) <= 3:
+        buttons = [{"type": "reply",
+                    "reply": {"id": r["cb"][:256], "title": r["t"][:20]}}
+                   for r in rows]
+        _wa_messages({"messaging_product": "whatsapp", "to": str(to),
+                      "type": "interactive",
+                      "interactive": {"type": "button", "body": {"text": body},
+                                      "action": {"buttons": buttons}}})
+        return
+    chunks = [rows[i:i + 10] for i in range(0, len(rows), 10)]
+    for idx, chunk in enumerate(chunks):
+        lrows = [{"id": r["cb"][:200], "title": r["t"][:24]} for r in chunk]
+        _wa_messages({"messaging_product": "whatsapp", "to": str(to),
+                      "type": "interactive",
+                      "interactive": {"type": "list",
+                          "body": {"text": body if idx == 0 else "More options:"},
+                          "action": {"button": "Menu",
+                                     "sections": [{"title": "Actions", "rows": lrows}]}}})
+
+
+def wa_send_captured(to, entries):
+    """Forward the structured replies produced by a captured handle_command run
+    (same entry shapes the /demo kiosk endpoint uses) out to a WhatsApp user."""
+    for e in entries or []:
+        etype = e.get("type")
+        if etype == "text":
+            body = e.get("text", "")
+            btns = e.get("buttons")
+            if btns:  # render the inline keyboard as tappable WhatsApp buttons
+                flat = [b for row in btns for b in row]
+                try:
+                    wa_send_interactive(to, body, flat)
+                except Exception as ex:  # fall back to a plain text list
+                    print(f"[whatsapp] interactive failed, text fallback: {ex}",
+                          file=sys.stderr)
+                    opts = ", ".join(b["t"] for b in flat)
+                    wa_send_text(to, (f"{body}\n\n{opts}" if body else opts))
+            elif body:
+                wa_send_text(to, body)
+        elif etype == "photo":
+            data = base64.b64decode(e["b64"])
+            mid = wa_upload_media(data, e.get("mime", "image/jpeg"), "photo.jpg")
+            wa_send_media(to, mid, "image", e.get("caption", ""))
+        elif etype == "video":
+            data = base64.b64decode(e["b64"])
+            mid = wa_upload_media(data, "video/mp4", "video.mp4")
+            wa_send_media(to, mid, "video", e.get("caption", ""))
+        elif etype == "voice":
+            data = base64.b64decode(e["b64"])
+            mid = wa_upload_media(data, "audio/ogg", "voice.ogg")
+            if mid:
+                _wa_messages({"messaging_product": "whatsapp", "to": str(to),
+                              "type": "audio", "audio": {"id": mid}})
+            elif e.get("text"):
+                wa_send_text(to, "🔊 " + e["text"])
+
+
+def wa_run_and_reply(to, text):
+    """Run one command through the bot's brain with reply-capture, then send the
+    replies back to `to` over WhatsApp. Reuses the full Telegram command set."""
+    norm = normalise(str(text))
+    # Owner-only / setup commands are not exposed over the public WhatsApp channel.
+    blocked = ("/stop", "/calibrate", "/setup", "/wizard", "/settings", "/start")
+    if norm.split() and norm.split()[0] in blocked:
+        wa_send_text(to, "🔒 That one is reserved for the farmer's own phone.")
+        return
+    msgs = []
+    demo_local.capture = msgs
+    wa_ctx.on = True
+    try:
+        handle_command(norm)
+    except Exception as e:
+        msgs.append({"type": "text", "text": f"⚠️ {e}"})
+    finally:
+        demo_local.capture = None
+        wa_ctx.on = False
+    if not msgs:
+        msgs.append({"type": "text", "text": "✅ Done."})
+    wa_send_captured(to, msgs)
+
+
+def whatsapp_poll_loop():
+    """Receive half of the two-way bot: poll the Cloudflare relay's /inbox for
+    messages judges/farmers send to the WhatsApp number, and answer each through
+    the bot's command brain. Outbound-only from the Mac, so it works on a venue
+    WiFi that blocks facebook.com. No-op unless a relay is configured."""
+    if not wa_relay():
+        return
+    url = WHATSAPP_RELAY_URL + "/inbox"
+    headers = {"x-agri-key": WHATSAPP_RELAY_KEY, "User-Agent": "AgriNova-Bridge/1.0"}
+    print("[whatsapp] poll loop started:", url)
+    errors = 0
+    while True:
         try:
-            params = {"kind": kind, "lang": cur_lang()}
-            if text:
-                params["msg"] = text   # populate whichever MacroDroid
-                params["sms"] = text   # variable name the macro uses
-            base = MACRODROID_WEBHOOK.replace(" ", "%20")  # the identifier has a space
-            sep = "&" if "?" in base else "?"
-            url = base + sep + urllib.parse.urlencode(params)
-            urllib.request.urlopen(url, timeout=10).read()
-            log_event("CELLULAR_CALL:" + kind)
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode())
+            for m in data.get("messages", []):
+                sender = str(m.get("sender", "")).strip()
+                body = str(m.get("body", "")).strip()
+                if sender and body:
+                    print(f"[whatsapp] in <{sender}>: {body[:60]!r}")
+                    threading.Thread(target=wa_run_and_reply,
+                                     args=(sender, body), daemon=True).start()
+            errors = 0
+            time.sleep(1.5)
         except Exception as e:
-            print("[bridge] cellular_call failed:", e)
-
-    threading.Thread(target=_go, daemon=True).start()
+            errors += 1
+            if errors <= 3 or errors % 20 == 0:
+                print(f"[whatsapp] poll error ({errors}): {e}", file=sys.stderr)
+            time.sleep(min(5 * errors, 30))
 
 
 def handle_ir_event():
@@ -1863,7 +2102,6 @@ def handle_ir_event():
     send_telegram_message(msg("intruder", t=now_str()))
     threading.Thread(target=call_farmer, args=(call_text("intruder"),),
                      daemon=True).start()
-    cellular_call("intruder", msg("intruder", t=now_str()))  # ring + SMS w/ real details
     if not intruder_video_busy.locked():
         threading.Thread(target=intruder_response, daemon=True).start()
     threading.Thread(target=mist_burst, args=(MIST_BURST_SECONDS, "intruder"), daemon=True).start()
@@ -2219,14 +2457,6 @@ def handle_command(text):
     elif cmd == "/call":
         send_telegram_message("📞 Calling you now...")
         call_farmer(text.split(" ", 1)[1] if " " in text else call_text("test"))
-    elif cmd == "/calltest":
-        if not MACRODROID_WEBHOOK:
-            send_telegram_message("📞 Cellular call not set up yet — add \"macrodroid_webhook\" "
-                                  "(your MacroDroid Webhook URL) to agrinova_secrets.json, then restart.")
-        else:
-            spoken = text.split(" ", 1)[1] if " " in text else call_text("test")
-            cellular_call("test", spoken)
-            send_telegram_message("📞 Cellular call triggered on the MacroDroid phone.")
     elif cmd == "/voice":
         if " " in text:
             send_telegram_voice(text.split(" ", 1)[1])
@@ -2629,6 +2859,8 @@ def main():
     threading.Thread(target=camera_heartbeat, daemon=True).start()
     threading.Thread(target=auto_mist_loop, daemon=True).start()
     threading.Thread(target=scheduler_loop, daemon=True).start()
+    if wa_relay():
+        threading.Thread(target=whatsapp_poll_loop, daemon=True).start()
 
     if OPEN_MODE:
         print("[bridge] ⚠️  OPEN MODE — anyone on Telegram can use the safe demo commands")

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f8a4c"/>
+      <stop offset="1" stop-color="#0c5a30"/>
+    </linearGradient>
+  </defs>
+  <!-- background -->
+  <rect width="640" height="640" fill="url(#bg)"/>
+  <!-- speech bubble -->
+  <g>
+    <rect x="112" y="110" width="416" height="296" rx="70" fill="#ffffff"/>
+    <path d="M214 394 L300 394 L220 474 Z" fill="#ffffff"/>
+  </g>
+  <!-- wheat / crop inside the bubble -->
+  <g stroke="#1f8a4c" stroke-width="16" stroke-linecap="round" fill="none">
+    <!-- stalk -->
+    <path d="M320 372 L320 196"/>
+  </g>
+  <g fill="#1f8a4c">
+    <!-- grain leaves, three pairs up the stalk -->
+    <path d="M320 250 C292 236 266 236 252 250 C266 274 300 274 320 262 Z"/>
+    <path d="M320 250 C348 236 374 236 388 250 C374 274 340 274 320 262 Z"/>
+    <path d="M320 290 C294 278 270 278 257 292 C270 314 302 314 320 302 Z"/>
+    <path d="M320 290 C346 278 370 278 383 292 C370 314 338 314 320 302 Z"/>
+    <path d="M320 330 C298 320 278 320 267 332 C278 350 304 350 320 340 Z"/>
+    <path d="M320 330 C342 320 362 320 373 332 C362 350 336 350 320 340 Z"/>
+    <!-- top bud -->
+    <path d="M320 210 C306 224 306 246 320 258 C334 246 334 224 320 210 Z"/>
+  </g>
+  <!-- soil line -->
+  <rect x="268" y="372" width="104" height="16" rx="8" fill="#8a5a33"/>
+</svg>

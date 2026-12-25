@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgriNova — FPGA + Arduino Smart Farm Guard &amp; Irrigation on Telegram</title>
-<meta name="description" content="AgriNova: open-source smart crop protection and irrigation for small farmers. FPGA intruder detection with photo/video alerts, weather-aware auto-irrigation, Telugu support — all controlled from Telegram. Total cost ~₹2500.">
-<meta name="keywords" content="smart agriculture, FPGA, Arduino, Telegram bot, IoT farming, irrigation automation, crop protection, iCE40, VSDSquadron, soil moisture, India, INSPIRE MANAK">
+<title>AgriNova — FPGA + Arduino Smart Farm Guard &amp; Irrigation on WhatsApp &amp; Telegram</title>
+<meta name="description" content="AgriNova: open-source smart crop protection and irrigation for small farmers. FPGA intruder detection with photo/video alerts, weather-aware auto-irrigation, Telugu support — on WhatsApp and Telegram, the apps farmers already use. Total cost ~₹2500.">
+<meta name="keywords" content="smart agriculture, FPGA, Arduino, WhatsApp bot, Telegram bot, IoT farming, irrigation automation, crop protection, iCE40, VSDSquadron, soil moisture, India, INSPIRE MANAK">
 <link rel="canonical" href="https://rohancodesss.github.io/agrinova/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="AgriNova — A farm that texts you back">
-<meta property="og:description" content="FPGA + Arduino smart crop protection &amp; irrigation, controlled from Telegram. ~₹2500 in parts. Try the live terminal demo.">
+<meta property="og:description" content="FPGA + Arduino smart crop protection &amp; irrigation, on WhatsApp &amp; Telegram — the apps farmers already use. ~₹2500 in parts. Try the live terminal demo.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rohancodesss.github.io/agrinova/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"AgriNova",
-"description":"Open-source FPGA + Arduino smart crop protection and irrigation system controlled from Telegram.",
+"description":"Open-source FPGA + Arduino smart crop protection and irrigation system on WhatsApp and Telegram.",
 "codeRepository":"https://github.com/rohancodesss/agrinova",
 "programmingLanguage":["Python","Verilog","C++"],
 "author":{"@type":"Person","name":"rohancodesss"},"license":"https://opensource.org/licenses/MIT"}
@@ -168,7 +168,7 @@ footer p{margin-top:.4rem}
 </style>
 </head>
 <body>
-<noscript><p style="max-width:860px;margin:0 auto;padding:1.2rem;font:15px/1.6 Georgia,serif;color:#23281f">AgriNova is an open-source FPGA + Arduino + Telegram smart-farm system for small Indian farmers: instant hardware intruder detection, closed-loop irrigation, and alerts in English, Hindi and Telugu — about ₹2,500 in parts. This page uses JavaScript for the live terminal demo; see the <a href="https://github.com/rohancodesss/agrinova" style="color:#2f6b3f">GitHub repository</a> for full documentation.</p></noscript>
+<noscript><p style="max-width:860px;margin:0 auto;padding:1.2rem;font:15px/1.6 Georgia,serif;color:#23281f">AgriNova is an open-source FPGA + Arduino + WhatsApp/Telegram smart-farm system for small Indian farmers: instant hardware intruder detection, closed-loop irrigation, and alerts in English, Hindi and Telugu — about ₹2,500 in parts. This page uses JavaScript for the live terminal demo; see the <a href="https://github.com/rohancodesss/agrinova" style="color:#2f6b3f">GitHub repository</a> for full documentation.</p></noscript>
 
 <div class="wrap">
 <header>
@@ -177,8 +177,8 @@ footer p{margin-top:.4rem}
   <p class="eyebrow">Field notes · Two students, one farm · New Delhi, 2026</p>
   <h1>A farm that <span class="ul">texts you back</span>.</h1>
   <p class="sub">Open-source crop protection &amp; irrigation for small farmers — an FPGA that never
-  sleeps, an Arduino that waters, and the Telegram app the farmer already has. When something is
-  wrong, the farm doesn't wait to be checked. It calls.</p>
+  sleeps, an Arduino that waters, and WhatsApp &amp; Telegram — the apps the farmer already has. When something is
+  wrong, the farm doesn't wait to be checked. It messages you.</p>
   </div>
   <figure class="mastfig">
     <span class="stamp">1st Place · CBSE Zonals<br>Agriculture ’26</span>
@@ -190,7 +190,7 @@ footer p{margin-top:.4rem}
     <b>₹2,500</b> in parts &nbsp;·&nbsp; <b>₹0</b>/month &nbsp;·&nbsp; MIT licence &nbsp;·&nbsp;
     English · <span lang="hi">हिंदी</span> · <span lang="te">తెలుగు</span><br>
     iCE40UP5K FPGA (Verilog) &nbsp;·&nbsp; Arduino UNO &nbsp;·&nbsp; Python bridge &nbsp;·&nbsp;
-    Telegram Bot API &nbsp;·&nbsp; Featured in <i>The Hindu</i> &nbsp;·&nbsp; 1st Place, CBSE Zonals (Agriculture) &nbsp;·&nbsp; Kalam Award, Vigyan Utsav 2026 &nbsp;·&nbsp; CBSE Skill Expo — National Culmination qualifier &nbsp;·&nbsp; Finalist, Purple Umbrella 2026
+    WhatsApp Cloud API &amp; Telegram Bot API &nbsp;·&nbsp; Featured in <i>The Hindu</i> &nbsp;·&nbsp; 1st Place, CBSE Zonals (Agriculture) &nbsp;·&nbsp; Kalam Award, Vigyan Utsav 2026 &nbsp;·&nbsp; CBSE Skill Expo — National Culmination qualifier &nbsp;·&nbsp; Finalist, Purple Umbrella 2026
   </p>
   <nav class="navline">
     <a href="https://github.com/rohancodesss/agrinova">Source ↗</a>
@@ -218,7 +218,7 @@ footer p{margin-top:.4rem}
 
 <section id="how">
   <h2><span class="no">01 — Architecture</span>Three parts, each doing what it's best at</h2>
-  <div class="pipe">IR beam ──▶ FPGA, Verilog <em>(µs edge-detect · 10 s hardware cooldown)</em> ──▶ Python bridge <em>(Telegram · camera · weather)</em> ──▶ farmer's phone</div>
+  <div class="pipe">IR beam ──▶ FPGA, Verilog <em>(µs edge-detect · 10 s hardware cooldown)</em> ──▶ Python bridge <em>(WhatsApp · Telegram · camera · weather)</em> ──▶ farmer's phone</div>
   <div class="pipe">soil probe + DHT11 ──▶ Arduino UNO <em>(reads 1×/second)</em> ──▶ mist relay <em>(sprays until the soil target is hit)</em></div>
   <p class="note">The safety-critical path is <b>pure hardware</b> — synchroniser → edge detector →
   hardware cooldown → UART. It cannot crash, needs no operating system, and keeps detecting even if
@@ -249,14 +249,14 @@ footer p{margin-top:.4rem}
     <div class="rule"><span class="kw if">IF</span> any board or the camera disconnects <span class="kw then">THEN</span> tell the farmer, keep retrying, and announce when it's back</div>
     <div class="rule"><span class="kw if">IF</span> the computer crashes entirely <span class="kw then">THEN</span> the FPGA keeps detecting anyway — it's hardware, it can't crash</div>
   </div>
-  <p class="note" style="margin-top:1rem">Every rule above runs automatically, 24/7 — the farmer only sees the results on Telegram. Decisions are deliberately rule-based and explainable; AI assists (crop recognition, speech) but never decides.</p>
+  <p class="note" style="margin-top:1rem">Every rule above runs automatically, 24/7 — the farmer only sees the results on WhatsApp or Telegram. Decisions are deliberately rule-based and explainable; AI assists (crop recognition, speech) but never decides.</p>
 </section>
 
 <section id="features">
   <h2><span class="no">03 — Capabilities</span>What it does</h2>
   <div class="ledger">
-    <div class="led"><span class="n">01</span><h3>Intruder detection</h3><p>IR → FPGA in microseconds → Telegram alert, photo in ~2 s, 5 s video, and a mist burst to scare the animal off.</p></div>
-    <div class="led"><span class="n">02</span><h3>Emergency alert — any phone</h3><p>Intruder at 2 AM? The phone <i>rings</i>. A smartphone gets a real voice call from “AgriNova Farm” that speaks the alarm in your language; a basic phone gets a cellular <b>missed-call + SMS</b> with the details — even a ₹1,000 button phone, no app, no internet.</p></div>
+    <div class="led"><span class="n">01</span><h3>Intruder detection</h3><p>IR → FPGA in microseconds → instant WhatsApp/Telegram alert, photo in ~2 s, 5 s video, and a mist burst to scare the animal off.</p></div>
+    <div class="led"><span class="n">02</span><h3>On the apps farmers already use</h3><p>AgriNova talks to the farmer on <b>WhatsApp and Telegram</b> — WhatsApp being the one app nearly every Indian smartphone owner already opens every day. Instant alerts with the intruder <i>photo</i>, live two-way commands, a spoken-status voice note, and tappable menus in the farmer's language — <b>nothing new to install, nothing to learn</b>.</p></div>
     <div class="led"><span class="n">03</span><h3>Call your farm</h3><p>Dial the farm like a person: it answers, speaks the live status, shows the field on video, and obeys spoken commands — no typing, no reading.</p></div>
     <div class="led"><span class="n">04</span><h3>The farm speaks</h3><p><code>/voice</code> — live status as a voice note, in natural neural voices: English, <span lang="hi">हिंदी</span> or <span lang="te">తెలుగు</span>.</p></div>
     <div class="led"><span class="n">05</span><h3>Crop vision</h3><p><code>/crop</code> — a 5&nbsp;MB on-device model (2,100+ species, ~0.2 s, zero cloud) names the plant and checks the soil against <i>that crop's</i> happy range. Light enough for a Raspberry&nbsp;Pi.</p></div>
@@ -276,7 +276,7 @@ footer p{margin-top:.4rem}
 <section id="demo">
   <h2><span class="no">04 — In action</span>A real intruder event</h2>
   <div class="phone" id="phone">
-    <div class="top"><span class="dot"></span> AgriNova — Telegram</div>
+    <div class="top"><span class="dot"></span> AgriNova Farm — WhatsApp</div>
     <div class="chat" id="chat">
       <div class="msg me">/lockdown</div>
       <div class="msg bot">🔒 Lockdown ON — IR intruder alerts are now active.</div>
@@ -352,7 +352,7 @@ footer p{margin-top:.4rem}
     <figure><img src="festival_lang.jpg" alt="DemoLoop: It speaks your language" loading="lazy"><figcaption>fig. 4 — it speaks your language</figcaption></figure>
     <figure><img src="festival_chat.jpg" alt="Live farm chat on the booth screen" loading="lazy"><figcaption>fig. 5 — live farm chat</figcaption></figure>
     <figure><img src="festival_explore.jpg" alt="Explore AgriNova on the kiosk" loading="lazy"><figcaption>fig. 6 — kiosk explore mode</figcaption></figure>
-    <figure><img src="festival_bot.jpg" alt="The Telegram bot on the booth screen" loading="lazy"><figcaption>fig. 7 — the bot, live</figcaption></figure>
+    <figure><img src="festival_bot.jpg" alt="The AgriNova bot on the booth screen" loading="lazy"><figcaption>fig. 7 — the bot, live</figcaption></figure>
     <figure><img src="festival_duo.jpg" alt="The team at the stall" loading="lazy"><figcaption>fig. 8 — the team</figcaption></figure>
     <figure><img src="festival_banner.jpg" alt="The AgriNova booth and festival banner" loading="lazy"><figcaption>fig. 9 — the booth</figcaption></figure>
   </div>
@@ -361,7 +361,7 @@ footer p{margin-top:.4rem}
 </main>
 
 <footer>
-  <p><b style="color:var(--ink)">AgriNova</b> — MIT licensed · built with Verilog, Python, Arduino C++, FFmpeg, OpenCV, Telegram Bot API, wttr.in</p>
+  <p><b style="color:var(--ink)">AgriNova</b> — MIT licensed · built with Verilog, Python, Arduino C++, FFmpeg, OpenCV, WhatsApp Cloud API, Telegram Bot API, wttr.in</p>
   <p><a href="https://github.com/rohancodesss/agrinova">github.com/rohancodesss/agrinova</a> — if this helped you, star the repo.</p>
   <p>Contact: <a href="mailto:agrinova@duck.com">agrinova@duck.com</a></p>
 </footer>
@@ -376,7 +376,7 @@ footer p{margin-top:.4rem}
     <span class="x" id="tclose" role="button" tabindex="0" aria-label="close terminal">✕</span>
   </div>
   <div id="term" aria-live="polite"></div>
-  <div class="trow"><span class="p">you@telegram:~$</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="type a command"></div>
+  <div class="trow"><span class="p">you@agrinova:~$</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="type a command"></div>
 </div>
 
 <script>
@@ -418,7 +418,7 @@ const soil=()=>28+Math.floor(Math.random()*20), temp=()=>(26+Math.random()*6).to
 
 async function boot(){
   await type('$ python3 -u mac_bridge.py','w',80);
-  const steps=[['[fpga] scanning…','iCE40UP5K on /dev/cu.usbserial-120 @ 9600'],['[arduino] scanning…','UNO — soil A0 · DHT11 A1 · mist A2'],['[camera] waiting…','camera node online'],['[telegram] connecting…','bot ready — alerts armed']];
+  const steps=[['[fpga] scanning…','iCE40UP5K on /dev/cu.usbserial-120 @ 9600'],['[arduino] scanning…','UNO — soil A0 · DHT11 A1 · mist A2'],['[camera] waiting…','camera node online'],['[whatsapp] connecting…','bot ready — alerts armed'],['[telegram] connecting…','bot ready — alerts armed']];
   for(const [a,b] of steps){const d=await type(a,'d');await sleep(220);d.innerHTML='<span class="ok"></span>'+b;}
   ln('&nbsp;'); ln('<span class="d">Simulation of the real bot. Type <span class="c">help</span>.</span>');
 }
