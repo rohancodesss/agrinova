@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgriNova Billboard</title>
+<style>
+  :root{
+    --dg:#1d4529; --mg:#2f6b3f; --lg:#6f9c7c;
+    --paper:#f6f3ea; --panel:#fffdf6; --ink:#1b2a1e; --mut:#5f6a5c;
+    --rule:#d9d3c2; --accent:#c0392b;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:var(--sans);
+    /* light background masks the screen's white cloud */
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{position:fixed;inset:0;display:grid;grid-template-columns:58% 42%}
+
+  /* ---------- LEFT: rotating message (big bold text on light) ---------- */
+  .left{position:relative;padding:5.5vh 4vw;display:flex;flex-direction:column}
+  .kick{font-family:var(--sans);font-weight:800;letter-spacing:.35em;
+        font-size:1.5vw;color:var(--mg)}
+  .kick .dot{display:inline-block;width:.7vw;height:.7vw;border-radius:50%;
+        background:var(--accent);margin-right:.7vw;vertical-align:middle;
+        animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .hr{height:2px;background:var(--rule);margin:2.4vh 0 0}
+  .slides{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;
+        justify-content:center;opacity:0;transform:translateY(14px);
+        transition:opacity .6s ease,transform .6s ease;pointer-events:none}
+  .slide.on{opacity:1;transform:none}
+  .slide h1{font-family:var(--serif);font-weight:700;color:var(--dg);
+        font-size:6.6vw;line-height:1.02;letter-spacing:-.01em}
+  .slide p{font-family:var(--serif);font-size:2.5vw;line-height:1.3;
+        color:var(--ink);margin-top:2.4vh;max-width:30ch}
+  .slide p b{color:var(--mg)}
+  .foot{font-size:1.5vw;color:var(--mut);font-weight:600;line-height:1.5}
+  .foot b{color:var(--dg)}
+
+  /* ---------- RIGHT: constant crisp hero (the clean zone) ---------- */
+  .right{background:var(--panel);border-left:2px solid var(--rule);
+        padding:5vh 3vw;display:flex;flex-direction:column;align-items:center;
+        text-align:center}
+  .logo{width:11vw;height:11vw;border-radius:22%;overflow:hidden;
+        box-shadow:0 .6vh 2vh rgba(29,69,41,.18)}
+  .logo svg{width:100%;height:100%;display:block}
+  .brand{font-family:var(--serif);font-weight:700;color:var(--dg);
+        font-size:3.3vw;margin-top:2.2vh;line-height:1}
+  .brandsub{font-family:var(--serif);font-style:italic;color:var(--mg);
+        font-size:1.7vw;margin-top:.8vh}
+  .qrwrap{margin-top:auto;margin-bottom:auto;background:#fff;padding:1.6vh;
+        border:1px solid var(--rule);border-radius:12px;
+        box-shadow:0 .5vh 1.6vh rgba(0,0,0,.08)}
+  .qrwrap img{width:15vw;height:15vw;display:block;image-rendering:pixelated}
+  .scan{font-weight:800;color:var(--dg);font-size:2vw;margin-top:1.6vh;letter-spacing:.01em}
+  .scan .u{color:var(--mg)}
+  .scansub{color:var(--mut);font-size:1.4vw;margin-top:.5vh}
+  .awards{margin-top:2.4vh;font-size:1.35vw;color:var(--mut);font-weight:600;
+        line-height:1.5;border-top:1px solid var(--rule);padding-top:1.6vh;width:100%}
+  .awards b{color:var(--dg)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="left">
+    <div class="kick"><span class="dot"></span>AGRINOVA &nbsp;·&nbsp; LIVE AT THIS TABLE</div>
+    <div class="hr"></div>
+    <div class="slides" id="slides">
+      <div class="slide on"><h1>A farm that texts you back.</h1><p>It watches your field day and night — and the moment something is wrong, it <b>messages you</b>.</p></div>
+      <div class="slide"><h1>Now on WhatsApp.</h1><p>The one app every farmer already has. Alerts, photos and live commands — <b>nothing new to install</b>.</p></div>
+      <div class="slide"><h1>Catches an intruder in hardware.</h1><p>An <b>FPGA</b> spots the beam break in microseconds and sends you the photo before the animal reaches the crop.</p></div>
+      <div class="slide"><h1>Waters with judgment.</h1><p>Only when the soil is actually dry. In our field trial: <b>61% less water</b> than hand-watering.</p></div>
+      <div class="slide"><h1>Speaks your language.</h1><p>English, <b>हिन्दी</b> &amp; <b>తెలుగు</b> — by text or voice note. No reading required.</p></div>
+      <div class="slide"><h1>Built for &#8377;2,500.</h1><p>Open source, <b>&#8377;0 a month</b>. Two Class&nbsp;VII students, one working farm.</p></div>
+      <div class="slide"><h1>Featured in The Hindu.</h1><p>A <b>two-page</b> feature · Dr.&nbsp;A.P.J.&nbsp;Abdul&nbsp;Kalam Award · <b>1st</b>, CBSE Zonals.</p></div>
+    </div>
+    <div class="foot"><b>Open source</b> · ~&#8377;2,500 in parts · &#8377;0/month · English · हिन्दी · తెలుగు</div>
+  </div>
+
+  <div class="right">
+    <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f8a4c"/>
+      <stop offset="1" stop-color="#0c5a30"/>
+    </linearGradient>
+  </defs>
+  <!-- background -->
+  <rect width="640" height="640" fill="url(#bg)"/>
+  <!-- speech bubble -->
+  <g>
+    <rect x="112" y="110" width="416" height="296" rx="70" fill="#ffffff"/>
+    <path d="M214 394 L300 394 L220 474 Z" fill="#ffffff"/>
+  </g>
+  <!-- wheat / crop inside the bubble -->
+  <g stroke="#1f8a4c" stroke-width="16" stroke-linecap="round" fill="none">
+    <!-- stalk -->
+    <path d="M320 372 L320 196"/>
+  </g>
+  <g fill="#1f8a4c">
+    <!-- grain leaves, three pairs up the stalk -->
+    <path d="M320 250 C292 236 266 236 252 250 C266 274 300 274 320 262 Z"/>
+    <path d="M320 250 C348 236 374 236 388 250 C374 274 340 274 320 262 Z"/>
+    <path d="M320 290 C294 278 270 278 257 292 C270 314 302 314 320 302 Z"/>
+    <path d="M320 290 C346 278 370 278 383 292 C370 314 338 314 320 302 Z"/>
+    <path d="M320 330 C298 320 278 320 267 332 C278 350 304 350 320 340 Z"/>
+    <path d="M320 330 C342 320 362 320 373 332 C362 350 336 350 320 340 Z"/>
+    <!-- top bud -->
+    <path d="M320 210 C306 224 306 246 320 258 C334 246 334 224 320 210 Z"/>
+  </g>
+  <!-- soil line -->
+  <rect x="268" y="372" width="104" height="16" rx="8" fill="#8a5a33"/>
+</svg></div>
+    <div class="brand">AgriNova Farm</div>
+    <div class="brandsub">the farm that texts you back</div>
+    <div class="qrwrap"><img alt="Scan for agrinova.co.in" src="data:image/png;base64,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"></div>
+    <div class="scan">Scan → <span class="u">agrinova.co.in</span></div>
+    <div class="scansub">See the live farm &amp; try the bot</div>
+    <div class="awards"><b>The Hindu</b> · <b>Kalam Award</b> · <b>1st, CBSE Zonals</b> · Finalist, Purple&nbsp;Umbrella&nbsp;2026</div>
+  </div>
+</div>
+<script>
+  var slides=[].slice.call(document.querySelectorAll('.slide')), i=0;
+  setInterval(function(){
+    slides[i].classList.remove('on');
+    i=(i+1)%slides.length;
+    slides[i].classList.add('on');
+  }, 6000);
+</script>
+</body>
+</html>
